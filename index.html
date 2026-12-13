@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汽車筆試刷題</title>
+<meta name="claude:search" content="台灣汽車駕照筆試的刷題工具，使用公路局新版 1,090 題題庫與 10 題危險感知影片題。可以分類練習、做 50 題模擬考、自動整理錯題本，並依各類別的錯誤率顯示弱點。介面像道路指示牌，綠底白字配上黃色車道線。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--road:light-dark(#0a5a3c,#0c3b29);--bg:light-dark(#f4f6f2,#101412);--card:light-dark(#fff,#1a201d);--ink:light-dark(#15201b,#e7eee9);--mute:light-dark(#5d6b64,#9aaaa2);--line:light-dark(#dde3de,#2c3631);--lane:#f6c823;--ok:light-dark(#11874f,#3ccf86);--okbg:light-dark(#e3f5ea,#123323);--bad:light-dark(#d23a2f,#ff6b5e);--badbg:light-dark(#fde8e5,#3a1816)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lane);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--road);color:#fff;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:4px;background:repeating-linear-gradient(90deg,var(--lane) 0 44px,transparent 44px 80px);opacity:.9}
+.hd{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;padding:26px 18px 44px}
+.hd h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:900;letter-spacing:.01em}
+.hd p{margin:6px 0 0;color:#cfe6da;font-size:15px}
+.cd{display:flex;gap:10px;align-items:baseline;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.85);border-radius:10px;padding:8px 16px}
+.cd b{font-size:40px;line-height:1;font-weight:900;color:var(--lane)}
+.cd span{font-size:15px}
+.sync{font-size:13px;color:#cfe6da;margin-top:6px}
+</style>
+<header><div class="wrap hd">
+  <div><h1>汽車筆試刷題</h1><p>公路局新版題庫 1,090 題＋危險感知 10 題・115.12.02 版</p><div class="sync" id="sync">紀錄存在這台裝置的瀏覽器，換裝置請用「進度碼」</div></div>
+  <div class="cd"><span>距 1/6 筆試</span><b id="days">–</b><span>天</span></div>
+</div></header>
+
+<style>
+main{padding:22px 0 60px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:900}
+.kpi span{font-size:14px;color:var(--mute)}
+.go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.go button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:start;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.go button b{font-size:19px}.go button span{font-size:14px;color:var(--mute)}
+.go .pri{background:var(--road);color:#fff;border-color:var(--road)}.go .pri span{color:#d5eadf}
+.tip{background:var(--card);border-inline-start:6px solid var(--lane);border-radius:8px;padding:12px 16px;margin-bottom:26px;font-size:16px}
+h2{font-size:22px;margin:0 0 12px}
+.cats{display:grid;gap:8px;margin-bottom:28px}
+.g{font-size:14px;color:var(--mute);margin:12px 0 2px;font-weight:700}
+.cat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-align:start;width:100%}
+.cat .t b{display:block;font-size:17px}.cat .t span{font-size:13px;color:var(--mute)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bi{font-size:13px;color:var(--mute);margin-top:4px}
+.acc{font-size:22px;font-weight:900;text-align:end;min-width:64px}
+.acc small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.weak{color:var(--bad)}
+.hist{display:grid;gap:6px}
+.hist div{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px;font-size:15px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;min-height:44px}
+.chip.on{background:var(--road);color:#fff;border-color:var(--road)}
+.find{display:flex;gap:8px;margin-bottom:28px}
+.find input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+.find button{background:var(--road);color:#fff;border-radius:8px;padding:0 18px}
+.foot{font-size:13px;color:var(--mute);margin-top:30px}
+.foot button{text-decoration:underline;color:var(--mute);font-size:13px}
+@media(max-width:760px){.kpi,.go{grid-template-columns:repeat(2,minmax(0,1fr))}.cat{grid-template-columns:minmax(0,1fr) auto}.cat .bw{grid-column:1/-1;grid-row:2}}
+</style>
+<main id="home" class="wrap">
+  <div class="kpi">
+    <div><b id="kDone">0</b><span>已練題數 / 1,090</span></div>
+    <div><b id="kAcc">–</b><span>整體正確率</span></div>
+    <div><b id="kWrong">0</b><span>錯題本</span></div>
+    <div><b id="kExam">–</b><span>最近模擬考</span></div>
+  </div>
+  <div class="tip" id="tip">題庫載入中…</div>
+  <div class="go">
+    <button class="pri" id="bSmart"><b>弱點加強 20 題</b><span>錯題、弱類別、沒做過的題目優先</span></button>
+    <button id="bWrong"><b>錯題本</b><span id="bWrongS">連續答對 2 次才移出</span></button>
+    <button id="bExam"><b>模擬考 50 題</b><span>45 題題庫＋5 題危險感知，85 分及格</span></button>
+    <button id="bHaz"><b>危險感知影片題</b><span>10 題，附官方影片連結</span></button>
+  </div>
+  <h2>各類別掌握度</h2>
+  <div class="opts"><span>每次題數</span><button class="chip" data-n="20">20</button><button class="chip" data-n="50">50</button><button class="chip" data-n="0">全部</button><span style="margin-inline-start:8px">順序</span><button class="chip" data-o="smart">沒做過優先</button><button class="chip" data-o="seq">依題號</button></div>
+  <div class="cats" id="cats"></div>
+  <h2>查題目</h2>
+  <form class="find" id="find"><input id="q" placeholder="輸入題號或關鍵字，例如 酒精、內輪差、512" enterkeyhint="search"><button>查詢</button></form>
+  <h2>匯出與備份</h2>
+  <div class="go" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <button id="bExp"><b>匯出錯題給 AI</b><span>錯題、各類別正確率、模擬考成績，附分析提示</span></button>
+    <button id="bCode"><b>複製進度碼</b><span>把這台裝置的紀錄帶到另一台</span></button>
+    <button id="bImp"><b>匯入進度碼</b><span>貼上另一台裝置的進度碼，紀錄會合併</span></button>
+  </div>
+  <h2>模擬考紀錄</h2>
+  <div class="hist" id="hist"></div>
+  <p class="foot">題目與答案取自交通部公路局「汽車筆試題庫新版（中文版）」及「汽車危險感知影片選擇題」，正式考試以公路局公告為準。<br><button id="reset">清除我的所有紀錄</button></p>
+</main>
+
+<style>
+#quiz{padding:16px 0 60px}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.qtop .x{font-size:15px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;min-height:44px}
+.qtop .pg{flex:1}.qtop .pg div{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.qtop .pg i{display:block;height:100%;background:var(--road)}
+.qtop .pg span{font-size:13px;color:var(--mute)}
+.qc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:820px;margin:0 auto}
+.tag{font-size:13px;color:var(--mute);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px 12px}
+.stem{font-size:20px;font-weight:500;line-height:1.55;margin:0 0 14px}
+.pics{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.pics img{max-height:180px;max-width:100%;background:#fff;border-radius:6px}
+.ch{display:grid;gap:10px}
+.ch button{display:flex;gap:12px;align-items:center;text-align:start;border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:56px;background:var(--bg);font-size:18px;line-height:1.5}
+.ch button em{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:700;font-size:16px}
+.ch button img{max-height:96px;background:#fff;border-radius:6px}
+.ch.imgs{grid-template-columns:repeat(3,minmax(0,1fr))}.ch.imgs button{flex-direction:column;justify-content:center}
+.ch button.ok{border-color:var(--ok);background:var(--okbg)}.ch button.ok em{background:var(--ok);color:#fff}
+.ch button.no{border-color:var(--bad);background:var(--badbg)}.ch button.no em{background:var(--bad);color:#fff}
+.ch button.pick{border-color:var(--road)}.ch button.pick em{background:var(--road);color:#fff}
+.fb{margin-top:14px;font-size:17px;font-weight:700;min-height:28px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.nav{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.nav button{background:var(--road);color:#fff;border-radius:10px;padding:10px 22px;min-height:48px;font-weight:700}
+.nav button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.vid{display:inline-block;margin-bottom:12px;background:var(--lane);color:#1a1a1a;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:820px;margin:16px auto 0}
+.grid button{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:40px;font-size:14px}
+.grid .d{background:var(--road);color:#fff;border-color:var(--road)}.grid .cur{outline:3px solid var(--lane)}
+.grid .r{background:var(--ok);color:#fff}.grid .w{background:var(--bad);color:#fff}
+.res{max-width:820px;margin:0 auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 20px}
+.res b{display:block;font-size:64px;line-height:1;font-weight:900}
+.res p{margin:8px 0}
+.rl{max-width:820px;margin:16px auto 0;display:grid;gap:8px}
+.rl button{text-align:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;width:100%}
+.rl button span{color:var(--bad);font-weight:700}
+@media(max-width:600px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.stem{font-size:18px}.ch button{font-size:17px}}
+</style>
+<section id="quiz" class="wrap hide"></section>
+<style>
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+#dlg>div{background:var(--card);border-radius:14px;padding:20px;width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+#dlg h3{margin:0;font-size:20px}#dlg p{margin:0;font-size:15px;color:var(--mute)}
+#dlg textarea{width:100%;flex:1;min-height:260px;font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+#dlg .nav{margin-top:0;flex-wrap:wrap}
+#dlgMsg{font-weight:700;color:var(--ok);min-height:24px}
+</style>
+<div id="dlg" class="hide"><div><h3 id="dlgT"></h3><p id="dlgP"></p><textarea id="dlgX" spellcheck="false"></textarea><div id="dlgMsg"></div><div class="nav" id="dlgB"></div></div></div>
+
+<script>
+{
+const HZ=[{"n": "危感-01", "s": "對向的車輛持續顯示方向燈並未減速接近路口，你應該？", "o": ["先減速，並確認安全後再行駛。", "按鳴喇叭或變換燈光，提醒該車輛讓你先通過。", "直行車優先，預判對方會讓我先行。"], "a": 1, "u": "https://space2.thb.gov.tw/d/s/18RCOJhYA7zb0ddUn5cirG3IEQPtV5q3/w0XjZBCrh6cqzzFZIhd5a-DpOcCtAxnM-ibGA2PqiOw0"}, {"n": "危感-02", "s": "行經無號誌路口時，發現橫向有機車接近且未減速，你應該？", "o": ["加速通過避免與對方衝突。", "直行車優先，應預判對方會讓我先行。", "減速並預作停車之準備。"], "a": 3, "u": "https://space2.thb.gov.tw/d/s/18RCOLWWVu0g030ejVfAj1FuItqdfmeU/qNiV4LIsdz6xRJJd0Uj9tom9NXRtarGw-PrKAvgujOw0"}, {"n": "危感-03", "s": "從照後鏡中發現有車輛接近並顯示方向燈，你應該？", "o": ["加速駛離避免與對方衝突。", "放開油門減速因應。", "對方不一定會影響我，不必理會。"], "a": 2, "u": "https://space2.thb.gov.tw/d/s/18WqUzA66D7uWe8DGp9LpkNQkBbovX74/gmRmhBleoWTWGUY6QvoWrFKW7YKXpYx0-cbsgrk8EQA0"}, {"n": "危感-04", "s": "綠燈起步時，發現橫向的車輛似乎沒有減速跡象，並快速逼近路口，你應該？", "o": ["暫緩起步並煞停，確認該橫向車輛停下或通過後再行駛。", "預判對方會於路口煞停，維持正常速度起步即可。", "因為我是綠燈，應立即起步並按喇叭提醒對方停車。"], "a": 1, "u": "https://space2.thb.gov.tw/d/s/18WqV0v64BdGmS7Xzd5ZREbF4ff7J0sL/sFnMTn9_OBH29Ify0dFm7cly_Nr1HPDz-FLzg8lQEQA0"}, {"n": "危感-05", "s": "請選出影片中的視線遮蔽處，可能會有車輛駛出？", "o": ["人行道上的柱子。", "對向車輛的後方。", "路旁的停車。"], "a": 2, "u": "https://space2.thb.gov.tw/d/s/18RCO8LsZho7HoGZ4M1DmMMVbMnhK4di/DElLZdVFNCTfxFa5uxfVRdGn9Z-2FVqi-kbQgBDejOw0"}, {"n": "危感-06", "s": "右轉時，路口的行人穿越道上有行人通行，你應該？", "o": ["減速暫停讓行人先行。", "保持速度，並在行人進入本車行駛路線前通過。", "按鳴喇叭，提醒行人本車先行。"], "a": 1, "u": "https://space2.thb.gov.tw/d/s/18RCOAPkroD3cj86oVvdHh6eAzfbDwru/t_HVnpaqDHFTtPAFGdL04-nhnwYk09ig-C7WgnUCjOw0"}, {"n": "危感-07", "s": "路邊有行人可能會穿越道路，你應該？", "o": ["按鳴喇叭或變換燈光以警示行人。", "保持速度，直接閃避。", "預先減速，讓行人先通行。"], "a": 3, "u": "https://space2.thb.gov.tw/d/s/18RCOCaRX28pQteNbFtxtHYUPbBi84xy/3oL6s21agbgdR5rV9HH7chZJwOSiTsD0-kLXAhEqjOw0"}, {"n": "危感-08", "s": "行駛在高速公路上，右前方的車輛向左變換車道，你應該？", "o": ["先判斷安全距離是否足夠，並預先減速。", "不須理會，對方會自行判斷與本車的安全距離。", "按鳴喇叭或連續變換燈光，提醒對方你要先行。"], "a": 1, "u": "https://space2.thb.gov.tw/d/s/18RCOEqNl69CLEiUJONpbCaxLmCl6P9W/EILxeP4ao1SJ6oBisHfPSQDDKtWGHyf9-2bUg6lGjOw0"}, {"n": "危感-09", "s": "準備在路邊起駛時，你應該？", "o": ["利用照後鏡確認後方沒有來車。", "顯示方向燈。", "以上皆是。"], "a": 3, "u": "https://space2.thb.gov.tw/d/s/18RCOGIn022s96VEEEmpm41FTs0bSJqe/ebOEiu66XWZGZMXiOTEYNr8zqRutUXpt-gLZgqlyjOw0"}, {"n": "危感-10", "s": "準備在路邊左轉彎時，你應該？", "o": ["顯示方向燈", "確認行人穿越道線上沒有行人", "以上皆是。"], "a": 3, "u": "https://space2.thb.gov.tw/d/s/18RCOHWihKbDJm2hAaqdqCjJXj54t40x/U174b78Ed4R-7xaae5f6OSyNxdFBfn4O--LagTGajOw0"}];
+const CATS=[
+ {n:'禁止不當行為',d:'酒駕、手機、危險駕駛',g:0,f:1},
+ {n:'其他',d:'平交道、強制險、環保駕駛、特殊天候、駕駛道德（含多數標誌題）',g:0,f:101},
+ {n:'路口安全',d:'有號誌、無號誌路口、停讓行人',g:1,f:425},
+ {n:'轉彎',d:'左右轉、迴轉',g:1,f:570},
+ {n:'注意大型車',d:'內輪差、視野死角、不並行',g:1,f:623},
+ {n:'行駛中應注意事項',d:'保持安全車距、注意前車狀況',g:2,f:655},
+ {n:'正確使用燈光',d:'頭燈、霧燈、方向燈',g:2,f:827},
+ {n:'貨物裝載',d:'防止掉落或滲漏',g:2,f:855},
+ {n:'事故預防及處理',d:'預防國道二次事故、急救常識',g:2,f:884},
+ {n:'行車檢查',d:'設備、燈光',g:2,f:969}];
+const GR=['架構一　正確觀念與態度','架構二　主動停讓文化','架構三　安全駕駛能力'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=[],QM={};
+const LK='drv-car-v1';
+let S={st:{},ex:[],pref:{n:20,o:'smart'}};
+try{const v=JSON.parse(localStorage.getItem(LK)||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+let db=null,uid=null,live=false;
+let wq=Promise.resolve();
+const push=(k,v)=>{if(!db||!uid)return;wq=wq.then(()=>db.doc('data/users/'+uid+'/'+k).set(v)).catch(()=>{})};
+const pushEx=e=>{if(!db||!uid)return;wq=wq.then(()=>db.doc('data/users/'+uid+'/lists/exams/e'+e.t).set(e)).catch(()=>{})};
+
+function rec(k,ok,p){
+  const o=Object.assign({c:0,w:0,s:0,wr:false},S.st[k]);
+  if(ok){o.c++;o.s++;if(o.wr&&o.s>=2)o.wr=false}else{o.w++;o.s=0;o.wr=true;o.p=p??0}
+  o.t=Date.now();o.last=ok?1:0;o.k=k;S.st[k]=o;save();push(k,o);
+}
+const stOf=k=>S.st[k]||null;
+
+/* ---------- home ---------- */
+function days(){const t=new Date(2027,0,6),n=new Date();n.setHours(0,0,0,0);return Math.max(0,Math.round((t-n)/864e5))}
+function catStats(){
+  return CATS.map((c,i)=>{const qs=Q.filter(q=>q.c===i);let done=0,c1=0,w1=0,wr=0,mast=0;
+    for(const q of qs){const s=stOf('q'+q.n);if(!s)continue;done++;c1+=s.c;w1+=s.w;if(s.wr)wr++;else if(s.last)mast++}
+    return {i,tot:qs.length,done,acc:c1+w1?c1/(c1+w1):null,att:c1+w1,wr,mast}});
+}
+function renderHome(){
+  $('#days').textContent=days();
+  if(!Q.length)return;
+  const all=Object.entries(S.st).filter(([k])=>k[0]==='q');
+  let c=0,w=0;for(const[,s]of all){c+=s.c;w+=s.w}
+  const wr=Object.values(S.st).filter(s=>s.wr).length;
+  $('#kDone').textContent=all.length;
+  $('#kAcc').textContent=c+w?Math.round(c/(c+w)*100)+'%':'–';
+  $('#kWrong').textContent=wr;
+  $('#bWrongS').textContent=wr?`${wr} 題待複習，連續答對 2 次才移出`:'目前沒有錯題';
+  const ex=S.ex.slice().sort((a,b)=>b.t-a.t);
+  $('#kExam').textContent=ex.length?ex[0].score+' 分':'–';
+  const cs=catStats();
+  const tried=cs.filter(x=>x.att>=5&&x.acc!==null).sort((a,b)=>a.acc-b.acc);
+  const least=cs.slice().sort((a,b)=>a.done/a.tot-b.done/b.tot)[0];
+  let tip;
+  if(!all.length)tip=`先從「弱點加強」開始，每輪 20 題。全部 1,090 題分成 10 類，筆試前每類至少練過一輪。`;
+  else{
+    const weak=tried[0];
+    tip=weak&&weak.acc<0.9?`目前最弱：<b>${esc(CATS[weak.i].n)}</b>，正確率 ${Math.round(weak.acc*100)}%，建議優先練這一類。`:`各類正確率都在 90% 以上。`;
+    if(least.done<least.tot)tip+=` 練習進度最少的是「${esc(CATS[least.i].n)}」（${least.done}/${least.tot}）。`;
+    if(wr)tip+=` 錯題本有 ${wr} 題待複習。`;
+  }
+  $('#tip').innerHTML=tip;
+  let h='',lg=-1;
+  const weakI=tried.length&&tried[0].acc<0.9?tried[0].i:-1;
+  for(const x of cs){const c0=CATS[x.i];
+    if(c0.g!==lg){h+=`<div class="g">${GR[c0.g]}</div>`;lg=c0.g}
+    const pm=x.mast/x.tot*100,pw=x.wr/x.tot*100,po=(x.done-x.mast-x.wr)/x.tot*100;
+    h+=`<button class="cat" data-c="${x.i}"><div class="t"><b>${esc(c0.n)}</b><span>${esc(c0.d)}</span></div>
+    <div class="bw"><div class="bar"><i style="width:${pm}%;background:var(--ok)"></i><i style="width:${po}%;background:var(--lane)"></i><i style="width:${pw}%;background:var(--bad)"></i></div>
+    <div class="bi">已練 ${x.done}/${x.tot}　錯題 ${x.wr}</div></div>
+    <div class="acc ${x.i===weakI?'weak':''}">${x.acc===null?'–':Math.round(x.acc*100)+'%'}<small>正確率</small></div></button>`}
+  $('#cats').innerHTML=h;
+  $('#hist').innerHTML=ex.length?ex.slice(0,8).map(e=>{const d=new Date(e.t);return `<div><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>答對 ${e.correct}/${e.total}</span><b style="color:${e.score>=85?'var(--ok)':'var(--bad)'}">${e.score} 分 ${e.score>=85?'及格':'未及格'}</b></div>`}).join(''):'<div><span>還沒有模擬考紀錄</span></div>';
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===S.pref.n));
+  document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o===S.pref.o));
+}
+
+/* ---------- sessions ---------- */
+let R=null;
+const lim=a=>S.pref.n?a.slice(0,S.pref.n):a;
+function order(qs){
+  if(S.pref.o==='seq')return qs.slice().sort((a,b)=>a.n-b.n);
+  const un=shuf(qs.filter(q=>!stOf('q'+q.n))),wr=shuf(qs.filter(q=>stOf('q'+q.n)?.wr)),rest=shuf(qs.filter(q=>{const s=stOf('q'+q.n);return s&&!s.wr}));
+  rest.sort((a,b)=>{const x=stOf('q'+a.n),y=stOf('q'+b.n);return x.c/(x.c+x.w)-y.c/(y.c+y.w)});
+  return [...wr,...un,...rest];
+}
+function start(items,title,mode){
+  if(!items.length){$('#tip').innerHTML='這裡沒有題目可以練。';return}
+  R={items:items.map(it=>({...it,pick:null})),i:0,title,mode,t0:Date.now()};
+  $('#home').classList.add('hide');$('#quiz').classList.remove('hide');scrollTo(0,0);draw();
+}
+const qi=q=>({k:'q'+q.n,n:q.n,s:q.s,o:q.o,a:q.a,img:q.i,cat:CATS[q.c].n});
+const hi=(h,i)=>({k:'h'+(i+1),n:h.n,s:h.s,o:h.o,a:h.a,img:[],cat:'危險感知影片題',u:h.u});
+function smart(){
+  const cs=catStats();const rate=i=>{const x=cs[i];return x.acc===null?0.75:x.acc};
+  const wr=shuf(Q.filter(q=>stOf('q'+q.n)?.wr)).slice(0,10);
+  const left=20-wr.length;
+  const pool=Q.filter(q=>!stOf('q'+q.n)?.wr).map(q=>{const s=stOf('q'+q.n);const p=(1-rate(q.c))*2+(s?(s.w/(s.c+s.w)):0.6)+Math.random()*0.5;return{q,p}}).sort((a,b)=>b.p-a.p).slice(0,left).map(x=>x.q);
+  start(shuf([...wr,...pool]).map(qi),'弱點加強','prac');
+}
+function wrongBook(){
+  const qs=Q.filter(q=>stOf('q'+q.n)?.wr).map(qi);
+  const hs=HZ.map(hi).filter(h=>stOf(h.k)?.wr);
+  start(lim(shuf([...qs,...hs])),'錯題本','prac');
+}
+function exam(){
+  const qs=shuf(Q.slice()).slice(0,45).map(qi);
+  const hs=shuf(HZ.map(hi)).slice(0,5);
+  start([...qs,...hs],'模擬考','exam');
+}
+
+function draw(){
+  const it=R.items[R.i],N=R.items.length,ex=R.mode==='exam';
+  if(R.done)return drawResult();
+  const imgOpts=it.img.length===3&&it.o.every(o=>!o);
+  const pics=!imgOpts&&it.img.length?`<div class="pics">${it.img.map(s=>`<img src="img/${esc(s)}" alt="題目圖示">`).join('')}</div>`:'';
+  const ans=!ex&&it.pick!==null;
+  const ch=it.o.map((o,j)=>{const v=j+1;let c='';
+    if(ans){if(v===it.a)c='ok';else if(v===it.pick)c='no'}else if(ex&&it.pick===v)c='pick';
+    const body=imgOpts?`<img src="img/${esc(it.img[j])}" alt="選項 ${v} 圖示">`:`<span>${esc(o)}</span>`;
+    return `<button class="${c}" data-v="${v}" ${ans?'disabled':''}><em>${v}</em>${body}</button>`}).join('');
+  const done=R.items.filter(x=>x.pick!==null).length;
+  let fb='';
+  if(ans)fb=it.pick===it.a?`<div class="fb ok">答對了</div>`:`<div class="fb no">答錯了，正確答案是 (${it.a})</div>`;
+  const last=R.i===N-1;
+  const nav=ex?`<div class="nav">${R.i>0?'<button class="ghost" id="prev">上一題</button>':''}${last?'<button id="sub">交卷</button>':'<button id="next">下一題</button>'}</div>`
+    :(ans?`<div class="nav"><button id="next">${last?'看結果':'下一題'}</button></div>`:'');
+  const grid=ex?`<div class="grid">${R.items.map((x,j)=>`<button data-j="${j}" class="${x.pick!==null?'d':''} ${j===R.i?'cur':''}">${j+1}</button>`).join('')}</div>`:'';
+  $('#quiz').innerHTML=`<div class="qtop"><button class="x" id="quit">← 結束</button><div class="pg"><div><i style="width:${(ex?done:R.i+(ans?1:0))/N*100}%"></i></div><span>${esc(R.title)}・第 ${R.i+1} / ${N} 題${ex?`・已作答 ${done}`:''}</span></div></div>
+  <div class="qc"><div class="tag"><span>題號 ${esc(it.n)}</span><span>${esc(it.cat)}</span></div>
+  ${it.u?`<a class="vid" href="${esc(it.u)}" target="_blank" rel="noopener">▶ 先看官方影片</a>`:''}
+  ${it.s?`<p class="stem">${esc(it.s)}</p>`:'<p class="stem">這個標誌（標線、號誌）的意思是？</p>'}${pics}
+  <div class="ch ${imgOpts?'imgs':''}">${ch}</div>${fb}${nav}</div>${grid}`;
+}
+function pick(v){
+  const it=R.items[R.i];
+  if(R.mode==='exam'){it.pick=v;if(R.i<R.items.length-1)R.i++;draw();return}
+  if(it.pick!==null)return;
+  it.pick=v;rec(it.k,v===it.a,v);draw();
+}
+function next(){if(R.i<R.items.length-1){R.i++;draw();scrollTo(0,0)}else{R.done=true;draw()}}
+function submit(){
+  const un=R.items.filter(x=>x.pick===null).length;
+  if(un&&!R.confirm){R.confirm=true;const b=$('#sub');b.textContent=`還有 ${un} 題沒答，再按一次交卷`;return}
+  for(const it of R.items)rec(it.k,it.pick===it.a,it.pick);
+  const correct=R.items.filter(x=>x.pick===x.a).length;
+  const e={t:Date.now(),correct,total:R.items.length,score:correct*2,min:Math.round((Date.now()-R.t0)/60000)};
+  S.ex.push(e);save();pushEx(e);
+  R.done=true;R.score=e;draw();
+}
+function drawResult(){
+  const wrong=R.items.filter(x=>x.pick!==x.a);
+  const n=R.items.length,c=n-wrong.length;
+  const head=R.mode==='exam'?`<b style="color:${R.score.score>=85?'var(--ok)':'var(--bad)'}">${R.score.score}</b><p>${R.score.score>=85?'及格':'未及格'}（85 分及格）・答對 ${c}/${n}・用時約 ${R.score.min} 分鐘</p>`
+   :`<b>${Math.round(c/n*100)}%</b><p>${esc(R.title)}・答對 ${c}/${n}</p>`;
+  $('#quiz').innerHTML=`<div class="res">${head}<div class="nav" style="justify-content:center">${wrong.length?'<button id="redo">重練這次的錯題</button>':''}<button class="ghost" id="quit">回首頁</button></div></div>
+  ${wrong.length?`<div class="rl"><h2>這次答錯的題目</h2>${wrong.map(x=>`<button data-rev="${esc(x.k)}">題號 ${esc(x.n)}・${esc(x.s||'標誌題')}<br>你選 ${x.pick??'未答'}，<span>正解 (${x.a}) ${esc(x.o[x.a-1]||'')}</span></button>`).join('')}</div>`:''}`;
+}
+function quit(){R=null;$('#quiz').classList.add('hide');$('#home').classList.remove('hide');renderHome();scrollTo(0,0)}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v&&R){pick(+b.dataset.v);return}
+  if(b.dataset.j&&R){R.i=+b.dataset.j;draw();return}
+  if(b.dataset.c){const c=+b.dataset.c;start(lim(order(Q.filter(q=>q.c===c))).map(qi),CATS[c].n,'prac');return}
+  if(b.dataset.n!==undefined&&!b.dataset.v){S.pref.n=+b.dataset.n;save();renderHome();return}
+  if(b.dataset.o){S.pref.o=b.dataset.o;save();renderHome();return}
+  if(b.dataset.rev&&R){const x=R.items.find(y=>y.k===b.dataset.rev);start([{...x}],'看題目','prac');return}
+  switch(b.id){
+    case'next':return next();case'prev':R.i--;return draw();case'sub':return submit();case'quit':return quit();
+    case'redo':{const w=R.items.filter(x=>x.pick!==x.a).map(x=>({...x}));return start(shuf(w),'重練錯題','prac')}
+    case'bSmart':return Q.length&&smart();case'bWrong':return wrongBook();case'bExam':return Q.length&&exam();
+    case'bExp':return Q.length&&dlg('匯出錯題給 AI','複製下面全部文字，貼給 AI 請它分析。',report(),(window.claude?'':'<button class="ghost" id="dlgDl">下載 .md</button>')+'<button class="ghost" id="dlgC">關閉</button><button id="dlgCp">複製全部</button>');
+    case'bCode':return dlg('複製進度碼','在另一台裝置打開這個網頁，按「匯入進度碼」貼上。兩邊紀錄會合併，以較新的為準。',enc({v:1,st:S.st,ex:S.ex}),'<button class="ghost" id="dlgC">關閉</button><button id="dlgCp">複製進度碼</button>');
+    case'bImp':dlg('匯入進度碼','把另一台裝置複製的進度碼貼在下面。','','<button class="ghost" id="dlgC">關閉</button><button id="dlgIm">匯入</button>');$('#dlgX').focus();return;
+    case'dlgCp':return copyX();case'dlgDl':return dl();case'dlgIm':return doImport();case'dlgC':$('#dlg').classList.add('hide');return;
+    case'bHaz':return start(HZ.map(hi),'危險感知影片題','prac');
+    case'reset':if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定要清除？再按一次';return}
+      if(db&&uid){for(const k of Object.keys(S.st)){wq=wq.then(()=>db.doc('data/users/'+uid+'/'+k).delete()).catch(()=>{})}for(const e of S.ex){wq=wq.then(()=>db.doc('data/users/'+uid+'/lists/exams/e'+e.t).delete()).catch(()=>{})}}
+      S.st={};S.ex=[];save();b.textContent='已清除這台裝置的紀錄';renderHome();return;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(!R||R.done||e.target.tagName==='INPUT')return;
+  if(['1','2','3'].includes(e.key))pick(+e.key);
+  else if(e.key==='Enter'||e.key==='ArrowRight'){if(R.mode==='exam'){if(R.i<R.items.length-1){R.i++;draw()}}else if(R.items[R.i].pick!==null)next()}
+  else if(e.key==='ArrowLeft'&&R.mode==='exam'&&R.i>0){R.i--;draw()}
+});
+$('#find').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;
+  const r=/^\d+$/.test(v)?Q.filter(q=>q.n===+v):Q.filter(q=>(q.s+q.o.join('')).includes(v));
+  if(!r.length){$('#tip').textContent=`找不到「${v}」相關的題目。`;return}
+  start(r.slice(0,100).map(qi),`搜尋：${v}`,'prac')});
+
+/* ---------- export / import ---------- */
+function report(){
+  const d=new Date(),L=[];
+  const qs=Object.entries(S.st).filter(([k])=>k[0]==='q');
+  let c=0,w=0;for(const[,v]of qs){c+=v.c;w+=v.w}
+  L.push(`# 汽車駕照筆試練習報告`,`匯出時間：${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}　距 2027/1/6 筆試還有 ${days()} 天`,`題庫：公路局汽車筆試新版題庫（1,090 題，每題 3 選 1）＋危險感知影片題 10 題`,'');
+  L.push(`## 整體`,`- 已練題數：${qs.length} / 1090`,`- 整體正確率：${c+w?Math.round(c/(c+w)*100)+'%':'尚無'}（答對 ${c} 次／答錯 ${w} 次）`,`- 錯題本：${Object.values(S.st).filter(v=>v.wr).length} 題（同一題連續答對 2 次才移出）`,`- 曾經答錯過的題目：${Object.values(S.st).filter(v=>v.w).length} 題`,'');
+  L.push(`## 各類別正確率`,`| 架構 | 類別 | 已練／總題數 | 正確率 | 錯題本 |`,`|---|---|---|---|---|`);
+  for(const x of catStats())L.push(`| ${GR[CATS[x.i].g].split('　')[1]} | ${CATS[x.i].n}（${CATS[x.i].d}） | ${x.done}/${x.tot} | ${x.acc===null?'未練':Math.round(x.acc*100)+'%'} | ${x.wr} |`);
+  const hz=HZ.map((h,i)=>stOf('h'+(i+1))).filter(Boolean);let hc=0,hw=0;for(const v of hz){hc+=v.c;hw+=v.w}
+  L.push(`| — | 危險感知影片題 | ${hz.length}/10 | ${hc+hw?Math.round(hc/(hc+hw)*100)+'%':'未練'} | ${hz.filter(v=>v.wr).length} |`,'');
+  const ex=S.ex.slice().sort((a,b)=>a.t-b.t);
+  L.push(`## 模擬考紀錄（50 題，85 分及格）`);
+  if(!ex.length)L.push('尚無模擬考紀錄');
+  for(const e of ex){const t=new Date(e.t);L.push(`- ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}　${e.score} 分（答對 ${e.correct}/${e.total}${e.min!=null?`，約 ${e.min} 分鐘`:''}）${e.score>=85?'及格':'未及格'}`)}
+  L.push('');
+  const items=[];
+  for(const[k,v]of Object.entries(S.st)){if(!v.wr)continue;
+    if(k[0]==='q'){const q=QM[+k.slice(1)];if(q)items.push({k,v,n:q.n,cat:CATS[q.c].n,s:q.s,o:q.o,a:q.a,img:q.i})}
+    else{const i=+k.slice(1)-1,h=HZ[i];if(h)items.push({k,v,n:h.n,cat:'危險感知影片題',s:h.s,o:h.o,a:h.a,img:[]})}}
+  items.sort((a,b)=>b.v.w-a.v.w||String(a.n).localeCompare(String(b.n),'zh',{numeric:true}));
+  L.push(`## 錯題本（${items.length} 題，依答錯次數排序）`);
+  if(!items.length)L.push('目前錯題本是空的');
+  for(const x of items){
+    const imgO=x.img.length===3&&x.o.every(o=>!o);
+    L.push('',`### 題號 ${x.n}｜${x.cat}｜答錯 ${x.v.w} 次、答對 ${x.v.c} 次`);
+    L.push(x.s?x.s:'（標誌／標線圖示題：題目是一張圖，問它的意義）');
+    if(x.img.length&&!imgO&&x.s)L.push('（本題附有圖示）');
+    if(imgO)L.push('（三個選項都是標誌圖片，無法以文字呈現）');
+    else x.o.forEach((o,j)=>L.push(`(${j+1}) ${o}`));
+    L.push(`我最近一次選：${x.v.p?`(${x.v.p})`+(imgO?'':' '+x.o[x.v.p-1]):'未作答'}`,`正確答案：(${x.a})${imgO?'':' '+x.o[x.a-1]}`);
+  }
+  L.push('','## 請幫我分析',
+'我正在準備 2027/1/6 的台灣汽車駕照筆試（新制，50 題選擇題，85 分及格）。請根據上面的資料：',
+'1. 找出我的錯題集中在哪些類別和哪些「觀念」（例如：數字類罰則、距離公尺數、標誌意義、停讓順序），不要只看類別名稱，要從題目內容歸納。',
+'2. 判斷我答錯的原因比較像是：數字記錯、觀念誤解、看錯題目（例如「何者錯誤」）、還是標誌認不得。',
+'3. 把容易混淆的數字和規定整理成一張對照表或口訣。',
+'4. 對每一題錯題，用一兩句話說明正確答案為什麼對、我選的為什麼錯。',
+`5. 依照距離考試的天數，給我接下來每天的練習建議（哪些類別先練、每天大概幾題）。`);
+  return L.join('\n');
+}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s+/g,'')))));
+function dlg(t,p,txt,btns){$('#dlgT').textContent=t;$('#dlgP').textContent=p;$('#dlgX').value=txt;$('#dlgX').readOnly=!!txt;$('#dlgMsg').textContent='';$('#dlgB').innerHTML=btns;$('#dlg').classList.remove('hide')}
+async function copyX(){const x=$('#dlgX');try{await navigator.clipboard.writeText(x.value);$('#dlgMsg').textContent='已複製，可以貼到 ChatGPT、Claude 等 AI 對話裡'}catch(e){x.focus();x.select();$('#dlgMsg').textContent='請按住文字框選「全選」後複製'}}
+function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#dlgX').value],{type:'text/markdown'}));const d=new Date();a.download=`汽車筆試錯題報告_${d.getMonth()+1}${String(d.getDate()).padStart(2,'0')}.md`;document.body.append(a);a.click();a.remove();$('#dlgMsg').textContent='已下載（若沒反應，請改用複製）'}catch(e){$('#dlgMsg').textContent='這裡不能下載，請改用複製'}}
+function doImport(){
+  let o;try{o=dec($('#dlgX').value.trim())}catch(e){$('#dlgMsg').style.color='var(--bad)';$('#dlgMsg').textContent='進度碼格式不對，請確認有完整複製';return}
+  let n=0;
+  for(const[k,v]of Object.entries(o.st||{})){if(!/^[qh]\d+$/.test(k)||typeof v!=='object')continue;const l=S.st[k];if(!l||(v.t||0)>(l.t||0)){S.st[k]=v;push(k,v);n++}}
+  const have=new Set(S.ex.map(e=>e.t));let m=0;for(const e of (o.ex||[]))if(e&&e.t&&!have.has(e.t)){S.ex.push(e);pushEx(e);m++}
+  save();renderHome();$('#dlgMsg').style.color='';$('#dlgMsg').textContent=`匯入完成：更新 ${n} 題紀錄、新增 ${m} 筆模擬考`;
+}
+
+/* ---------- load ---------- */
+renderHome();
+fetch('q.json').then(r=>r.json()).then(d=>{Q=d;for(const q of d)QM[q.n]=q;renderHome()}).catch(()=>{$('#tip').textContent='題庫載入失敗，請重新整理頁面。'});
+
+(async()=>{
+  try{
+    if(!window.claude?.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    $('#sync').textContent='連線中…';
+    let first=true;
+    db.collection('data/users/'+uid).onSnapshot(snap=>{
+      const seen=new Set();
+      for(const doc of snap.docs){const v=doc.data()||{};const k=doc.id||v.k;if(!/^[qh]\d+$/.test(k||''))continue;seen.add(k);const l=S.st[k];
+        if(!l||(v.t||0)>(l.t||0))S.st[k]={...v}}
+      if(first&&!snap.metadata?.fromCache){first=false;
+        for(const[k,v]of Object.entries(S.st)){const r=snap.docs.find(x=>(x.id||x.data()?.k)===k);if(!r||(r.data().t||0)<(v.t||0))push(k,v)}}
+      save();live=true;$('#sync').textContent='已同步到你的 Claude 帳號，iPad、手機、電腦都能接著練';
+      if(!R)renderHome();
+    },()=>{$('#sync').textContent='同步失敗，紀錄先存在這台裝置'});
+    let firstE=true;
+    db.collection('data/users/'+uid+'/lists/exams').onSnapshot(snap=>{
+      const m=new Map(S.ex.map(e=>[e.t,e]));
+      for(const doc of snap.docs){const v=doc.data();if(v&&v.t)m.set(v.t,{...v})}
+      if(firstE&&!snap.metadata?.fromCache){firstE=false;const ids=new Set(snap.docs.map(x=>x.data().t));for(const e of S.ex)if(!ids.has(e.t))pushEx(e)}
+      S.ex=[...m.values()];save();if(!R)renderHome();
+    },()=>{});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
