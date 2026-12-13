@@ -34,7 +34,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:4px
 </style>
 <header><div class="wrap hd">
   <div><h1>汽車筆試刷題</h1><p>公路局新版題庫 1,090 題＋危險感知 10 題・115.12.02 版</p><div class="sync" id="sync">紀錄存在這台裝置的瀏覽器，換裝置請用「進度碼」</div></div>
-  <div class="cd"><span>距 1/6 筆試</span><b id="days">–</b><span>天</span></div>
+  <div class="cd"><span>距 12/24 筆試</span><b id="days">–</b><span>天</span></div>
 </div></header>
 
 <style>
@@ -186,7 +186,7 @@ function rec(k,ok,p){
 const stOf=k=>S.st[k]||null;
 
 /* ---------- home ---------- */
-function days(){const t=new Date(2027,0,6),n=new Date();n.setHours(0,0,0,0);return Math.max(0,Math.round((t-n)/864e5))}
+function days(){const t=new Date(2026,11,24),n=new Date();n.setHours(0,0,0,0);return Math.max(0,Math.round((t-n)/864e5))}
 function catStats(){
   return CATS.map((c,i)=>{const qs=Q.filter(q=>q.c===i);let done=0,c1=0,w1=0,wr=0,mast=0;
     for(const q of qs){const s=stOf('q'+q.n);if(!s)continue;done++;c1+=s.c;w1+=s.w;if(s.wr)wr++;else if(s.last)mast++}
@@ -353,7 +353,7 @@ function report(){
   const d=new Date(),L=[];
   const qs=Object.entries(S.st).filter(([k])=>k[0]==='q');
   let c=0,w=0;for(const[,v]of qs){c+=v.c;w+=v.w}
-  L.push(`# 汽車駕照筆試練習報告`,`匯出時間：${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}　距 2027/1/6 筆試還有 ${days()} 天`,`題庫：公路局汽車筆試新版題庫（1,090 題，每題 3 選 1）＋危險感知影片題 10 題`,'');
+  L.push(`# 汽車駕照筆試練習報告`,`匯出時間：${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}　距 2026/12/24 筆試還有 ${days()} 天`,`題庫：公路局汽車筆試新版題庫（1,090 題，每題 3 選 1）＋危險感知影片題 10 題`,'');
   L.push(`## 整體`,`- 已練題數：${qs.length} / 1090`,`- 整體正確率：${c+w?Math.round(c/(c+w)*100)+'%':'尚無'}（答對 ${c} 次／答錯 ${w} 次）`,`- 錯題本：${Object.values(S.st).filter(v=>v.wr).length} 題（同一題連續答對 2 次才移出）`,`- 曾經答錯過的題目：${Object.values(S.st).filter(v=>v.w).length} 題`,'');
   L.push(`## 各類別正確率`,`| 架構 | 類別 | 已練／總題數 | 正確率 | 錯題本 |`,`|---|---|---|---|---|`);
   for(const x of catStats())L.push(`| ${GR[CATS[x.i].g].split('　')[1]} | ${CATS[x.i].n}（${CATS[x.i].d}） | ${x.done}/${x.tot} | ${x.acc===null?'未練':Math.round(x.acc*100)+'%'} | ${x.wr} |`);
@@ -381,7 +381,7 @@ function report(){
     L.push(`我最近一次選：${x.v.p?`(${x.v.p})`+(imgO?'':' '+x.o[x.v.p-1]):'未作答'}`,`正確答案：(${x.a})${imgO?'':' '+x.o[x.a-1]}`);
   }
   L.push('','## 請幫我分析',
-'我正在準備 2027/1/6 的台灣汽車駕照筆試（新制，50 題選擇題，85 分及格）。請根據上面的資料：',
+'我正在準備 2026/12/24 的台灣汽車駕照筆試（新制，50 題選擇題，85 分及格）。請根據上面的資料：',
 '1. 找出我的錯題集中在哪些類別和哪些「觀念」（例如：數字類罰則、距離公尺數、標誌意義、停讓順序），不要只看類別名稱，要從題目內容歸納。',
 '2. 判斷我答錯的原因比較像是：數字記錯、觀念誤解、看錯題目（例如「何者錯誤」）、還是標誌認不得。',
 '3. 把容易混淆的數字和規定整理成一張對照表或口訣。',
