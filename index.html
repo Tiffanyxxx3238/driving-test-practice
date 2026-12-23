@@ -33,7 +33,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:4px
 .sync{font-size:13px;color:#cfe6da;margin-top:6px}
 </style>
 <header><div class="wrap hd">
-  <div><h1>汽車筆試刷題</h1><p>公路局新版題庫 1,090 題＋危險感知 10 題・115.12.15 版</p><div class="sync" id="sync">紀錄存在這台裝置的瀏覽器，換裝置請用「進度碼」</div></div>
+  <div><h1>汽車筆試刷題</h1><p>公路局新版題庫 1,090 題＋危險感知 10 題・115.12.15 版</p><div class="sync" id="sync">紀錄存在這台裝置的瀏覽器，換裝置請用「手機匯入連結」</div></div>
   <div class="cd"><span>距 12/24 筆試</span><b id="days">–</b><span>天</span></div>
 </div></header>
 
@@ -91,7 +91,8 @@ h2{font-size:22px;margin:0 0 12px}
   <h2>查題目</h2>
   <form class="find" id="find"><input id="q" placeholder="輸入題號或關鍵字，例如 酒精、內輪差、512" enterkeyhint="search"><button>查詢</button></form>
   <h2>匯出與備份</h2>
-  <div class="go" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="go">
+    <button id="bLink" class="pri"><b>產生手機匯入連結</b><span>傳到手機點開，紀錄就自動搬過去</span></button>
     <button id="bExp"><b>匯出錯題給 AI</b><span>錯題、各類別正確率、模擬考成績，附分析提示</span></button>
     <button id="bCode"><b>複製進度碼</b><span>把這台裝置的紀錄帶到另一台</span></button>
     <button id="bImp"><b>匯入進度碼</b><span>貼上另一台裝置的進度碼，紀錄會合併</span></button>
@@ -328,6 +329,7 @@ document.addEventListener('click',e=>{
     case'redo':{const w=R.items.filter(x=>x.pick!==x.a).map(x=>({...x}));return start(shuf(w),'重練錯題','prac')}
     case'bSmart':return Q.length&&smart();case'bWrong':return wrongBook();case'bExam':return Q.length&&exam();
     case'bExp':return Q.length&&dlg('匯出錯題給 AI','複製下面全部文字，貼給 AI 請它分析。',report(),(window.claude?'':'<button class="ghost" id="dlgDl">下載 .md</button>')+'<button class="ghost" id="dlgC">關閉</button><button id="dlgCp">複製全部</button>');
+    case'bLink':{dlg('產生手機匯入連結','複製這條連結，用 Email、LINE、AirDrop 或備忘錄傳到手機，在手機上點開就會自動匯入。之後兩邊各自記錄，要再搬就再產生一次。','產生中…','<button class="ghost" id="dlgC">關閉</button><button id="dlgCp">複製連結</button>');makeLink().then(l=>{$('#dlgX').value=l;$('#dlgMsg').textContent=`連結長度 ${l.length.toLocaleString()} 字`}).catch(()=>{$('#dlgX').value='';$('#dlgMsg').textContent='這個瀏覽器沒辦法產生連結，請改用「複製進度碼」'});return}
     case'bCode':return dlg('複製進度碼','在另一台裝置打開這個網頁，按「匯入進度碼」貼上。兩邊紀錄會合併，以較新的為準。',enc(),'<button class="ghost" id="dlgC">關閉</button><button id="dlgCp">複製進度碼</button>');
     case'bImp':dlg('匯入進度碼','把另一台裝置複製的進度碼貼在下面。','','<button class="ghost" id="dlgC">關閉</button><button id="dlgIm">匯入</button>');$('#dlgX').focus();return;
     case'dlgCp':return copyX();case'dlgDl':return dl();case'dlgIm':return doImport();case'dlgC':$('#dlg').classList.add('hide');return;
@@ -417,15 +419,44 @@ async function copyX(){const x=$('#dlgX');let ok=false;
 function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#dlgX').value],{type:'text/markdown'}));const d=new Date();a.download=`汽車筆試錯題報告_${d.getMonth()+1}${String(d.getDate()).padStart(2,'0')}.md`;document.body.append(a);a.click();a.remove();$('#dlgMsg').textContent='已下載（若沒反應，請改用複製）'}catch(e){$('#dlgMsg').textContent='這裡不能下載，請改用複製'}}
 function doImport(){
   let o;try{o=dec($('#dlgX').value)}catch(e){$('#dlgMsg').style.color='var(--bad)';$('#dlgMsg').textContent=e&&e.trunc?`進度碼不完整：只收到 ${e.got.toLocaleString()} 字，應該有 ${e.want.toLocaleString()} 字。請回原裝置按「複製進度碼」重新複製。`:'進度碼格式不對：請回原裝置按「複製進度碼」重新複製一次，再整段貼上。';return}
+  const[n,m]=merge(o);
+  $('#dlgMsg').style.color='';$('#dlgMsg').textContent=`匯入完成：更新 ${n} 題紀錄、新增 ${m} 筆模擬考`;
+}
+function merge(o){
   let n=0;
   for(const[k,v]of Object.entries(o.st||{})){if(!/^[qh]\d+$/.test(k)||typeof v!=='object')continue;const l=S.st[k];if(!l||(v.t||0)>(l.t||0)){S.st[k]=v;push(k,v);n++}}
   const have=new Set(S.ex.map(e=>e.t));let m=0;for(const e of (o.ex||[]))if(e&&e.t&&!have.has(e.t)){S.ex.push(e);pushEx(e);m++}
-  save();renderHome();$('#dlgMsg').style.color='';$('#dlgMsg').textContent=`匯入完成：更新 ${n} 題紀錄、新增 ${m} 筆模擬考`;
+  save();renderHome();return[n,m];
+}
+/* ---------- import link ---------- */
+const SITE='https://tiffanyxxx3238.github.io/driving-test-practice/';
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64u8=b=>{b=b.replace(/-/g,'+').replace(/_/g,'/');const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pipe(u,stream){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(stream)).arrayBuffer())}
+async function makeLink(){
+  const json=JSON.stringify({v:2,q:Object.entries(S.st).map(([k,v])=>[k,v.c|0,v.w|0,v.s|0,v.wr?1:0,Math.round((v.t||0)/1000),v.p|0,v.last|0]),ex:S.ex.map(e=>[e.t,e.correct,e.total,e.score,e.min??null])});
+  let raw=new TextEncoder().encode(json),tag='p';
+  if(window.CompressionStream){try{raw=await pipe(raw,new CompressionStream('deflate-raw'));tag='z'}catch(e){}}
+  return SITE+'#i'+tag+u8b64(raw);
+}
+async function readLink(h){
+  const tag=h[2],b=h.slice(3);let u=b64u8(b);
+  if(tag==='z')u=await pipe(u,new DecompressionStream('deflate-raw'));
+  const o=JSON.parse(new TextDecoder().decode(u));const st={};
+  for(const[k,c,w,sk,wr,t,p,last]of o.q||[])st[k]={c,w,s:sk,wr:!!wr,t:t*1000,p,last,k};
+  return {st,ex:(o.ex||[]).map(([t,correct,total,score,min])=>({t,correct,total,score,min}))};
+}
+async function linkOnLoad(){
+  const h=location.hash;if(!/^#i[zp]/.test(h))return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{const o=await readLink(h);const[n,m]=merge(o);$('#tip').innerHTML=`<b>已從連結匯入：</b>更新 ${n} 題紀錄、新增 ${m} 筆模擬考。可以直接開始練習。`;$('#tip').style.borderColor='var(--ok)'}
+  catch(e){$('#tip').innerHTML='<b>匯入連結讀取失敗。</b>連結可能不完整，請回電腦重新產生一次，再完整傳到手機。';$('#tip').style.borderColor='var(--bad)'}
+  scrollTo(0,0);
 }
 
 /* ---------- load ---------- */
 renderHome();
-fetch('q.json').then(r=>r.json()).then(d=>{Q=d;for(const q of d)QM[q.n]=q;renderHome()}).catch(()=>{$('#tip').textContent='題庫載入失敗，請重新整理頁面。'});
+fetch('q.json').then(r=>r.json()).then(d=>{Q=d;for(const q of d)QM[q.n]=q;renderHome();linkOnLoad()}).catch(()=>{$('#tip').textContent='題庫載入失敗，請重新整理頁面。'});
 
 (async()=>{
   try{
