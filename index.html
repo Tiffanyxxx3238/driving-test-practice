@@ -85,6 +85,11 @@ h2{font-size:22px;margin:0 0 12px}
     <button id="bExam"><b>模擬考 50 題</b><span>45 題題庫＋5 題危險感知，85 分及格</span></button>
     <button id="bHaz"><b>危險感知影片題</b><span>10 題，附官方影片連結</span></button>
   </div>
+  <h2>教練重點</h2>
+  <div class="go" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <button id="bCoach"><b>教練五大重點</b><span id="bCoachS">罰則題：安全帶、手機、闖紅燈、酒駕、不禮讓行人</span></button>
+    <button id="bSign"><b>教練標誌表</b><span id="bSignS">教練整理的 20 個標誌，看圖選名稱</span></button>
+  </div>
   <h2>各類別掌握度</h2>
   <div class="opts"><span>每次題數</span><button class="chip" data-n="20">20</button><button class="chip" data-n="50">50</button><button class="chip" data-n="0">全部</button><span style="margin-inline-start:8px">順序</span><button class="chip" data-o="smart">沒做過優先</button><button class="chip" data-o="seq">依題號</button></div>
   <div class="cats" id="cats"></div>
@@ -179,9 +184,9 @@ let wq=Promise.resolve();
 const push=(k,v)=>{if(!db||!uid)return;wq=wq.then(()=>db.doc('data/users/'+uid+'/'+k).set(v)).catch(()=>{})};
 const pushEx=e=>{if(!db||!uid)return;wq=wq.then(()=>db.doc('data/users/'+uid+'/lists/exams/e'+e.t).set(e)).catch(()=>{})};
 
-function rec(k,ok,p){
+function rec(k,ok,p,pl){
   const o=Object.assign({c:0,w:0,s:0,wr:false},S.st[k]);
-  if(ok){o.c++;o.s++;if(o.wr&&o.s>=2)o.wr=false}else{o.w++;o.s=0;o.wr=true;o.p=p??0}
+  if(ok){o.c++;o.s++;if(o.wr&&o.s>=2)o.wr=false}else{o.w++;o.s=0;o.wr=true;o.p=p??0;if(pl!=null)o.pl=pl}
   o.t=Date.now();o.last=ok?1:0;o.k=k;S.st[k]=o;save();push(k,o);
 }
 const stOf=k=>S.st[k]||null;
@@ -205,6 +210,8 @@ function renderHome(){
   $('#bWrongS').textContent=wr?`${wr} 題待複習，連續答對 2 次才移出`:'目前沒有錯題';
   const ex=S.ex.slice().sort((a,b)=>b.t-a.t);
   $('#kExam').textContent=ex.length?ex[0].score+' 分':'–';
+  {const cq=COACH_N.map(n=>stOf('q'+n));const d=cq.filter(Boolean).length,w=cq.filter(v=>v?.wr).length;$('#bCoachS').textContent=`${COACH_N.length} 題罰則題：安全帶、手機、闖紅燈、酒駕、不禮讓行人・已練 ${d}${w?`・錯 ${w}`:''}`;
+   const sq=SIGNS.map((x,i)=>stOf('s'+(i+1)));const sd=sq.filter(Boolean).length,sw=sq.filter(v=>v?.wr).length;$('#bSignS').textContent=`教練整理的 20 個標誌，看圖選名稱・已練 ${sd}/20${sw?`・錯 ${sw}`:''}`}
   const cs=catStats();
   const tried=cs.filter(x=>x.att>=5&&x.acc!==null).sort((a,b)=>a.acc-b.acc);
   const least=cs.slice().sort((a,b)=>a.done/a.tot-b.done/b.tot)[0];
@@ -255,10 +262,30 @@ function smart(){
   const pool=Q.filter(q=>!stOf('q'+q.n)?.wr).map(q=>{const s=stOf('q'+q.n);const p=(1-rate(q.c))*2+(s?(s.w/(s.c+s.w)):0.6)+Math.random()*0.5;return{q,p}}).sort((a,b)=>b.p-a.p).slice(0,left).map(x=>x.q);
   start(shuf([...wr,...pool]).map(qi),'弱點加強','prac');
 }
+const COACH={'安全帶':[245,374,412],'開車用手機':[73],'闖紅燈':[302,452,453,490,491,492,494,495,497,498,503,505,506,512,558,559,564],'酒駕':[15,17,18,20,21,22,23,25,26,27,28,29,32,33,35,42,44,47,53,62,70,72,74,75,77,78,80,90,159],'不禮讓行人':[448,454,457,464,467,470,568,569]};
+const COACH_N=[...new Set(Object.values(COACH).flat())];
+const SIGNS=[['救護站','svc'],['此路不通','svc'],['醫院','svc'],['岔路','warn'],['省道路線編號','route'],['縣道路線編號','route'],['國道路線編號','route'],['鄉道路線編號','route'],['行車管制號誌','warn'],['注意號誌','warn'],['危險','warn'],['車輛故障標誌','warn'],['指示改道方向','dir'],['單行道','dir'],['右轉方向指示（行車方向指示）','dir'],['危險警告燈按鈕','warn'],['遵行方向（左、右轉）','dir'],['遵行方向（向右）','dir'],['圓環遵行方向','dir'],['雙向道','warn']];
+function si(i){
+  const[name,g]=SIGNS[i];
+  const same=shuf(SIGNS.map((x,j)=>j).filter(j=>j!==i&&SIGNS[j][1]===g)),other=shuf(SIGNS.map((x,j)=>j).filter(j=>j!==i&&SIGNS[j][1]!==g));
+  const opts=shuf([i,...[...same,...other].slice(0,2)]);
+  return {k:'s'+(i+1),n:'標誌 '+(i+1),s:'這個標誌（號誌）是什麼？',o:opts.map(j=>SIGNS[j][0]),a:opts.indexOf(i)+1,img:['sign_'+(i+1)+'.png'],cat:'教練標誌表',sign:true};
+}
+function coach(){
+  const qs=COACH_N.map(n=>QM[n]).filter(Boolean);
+  const wr=shuf(qs.filter(q=>stOf('q'+q.n)?.wr)),un=shuf(qs.filter(q=>!stOf('q'+q.n))),rest=shuf(qs.filter(q=>{const v=stOf('q'+q.n);return v&&!v.wr}));
+  start([...wr,...un,...rest].map(qi),'教練五大重點','prac');
+}
+function signs(){
+  const idx=SIGNS.map((x,i)=>i);
+  const wr=shuf(idx.filter(i=>stOf('s'+(i+1))?.wr)),un=shuf(idx.filter(i=>!stOf('s'+(i+1)))),rest=shuf(idx.filter(i=>{const v=stOf('s'+(i+1));return v&&!v.wr}));
+  start([...wr,...un,...rest].map(si),'教練標誌表','prac');
+}
 function wrongBook(){
   const qs=Q.filter(q=>stOf('q'+q.n)?.wr).map(qi);
   const hs=HZ.map(hi).filter(h=>stOf(h.k)?.wr);
-  start(lim(shuf([...qs,...hs])),'錯題本','prac');
+  const ss=SIGNS.map((x,i)=>i).filter(i=>stOf('s'+(i+1))?.wr).map(si);
+  start(lim(shuf([...qs,...hs,...ss])),'錯題本','prac');
 }
 function exam(){
   const qs=shuf(Q.slice()).slice(0,45).map(qi);
@@ -294,7 +321,7 @@ function pick(v){
   const it=R.items[R.i];
   if(R.mode==='exam'){it.pick=v;if(R.i<R.items.length-1)R.i++;draw();return}
   if(it.pick!==null)return;
-  it.pick=v;rec(it.k,v===it.a,v);draw();
+  it.pick=v;rec(it.k,v===it.a,v,it.sign?it.o[v-1]:null);draw();
 }
 function next(){if(R.i<R.items.length-1){R.i++;draw();scrollTo(0,0)}else{R.done=true;draw()}}
 function submit(){
@@ -333,6 +360,7 @@ document.addEventListener('click',e=>{
     case'bCode':return dlg('複製進度碼','在另一台裝置打開這個網頁，按「匯入進度碼」貼上。兩邊紀錄會合併，以較新的為準。',enc(),'<button class="ghost" id="dlgC">關閉</button><button id="dlgCp">複製進度碼</button>');
     case'bImp':dlg('匯入進度碼','把另一台裝置複製的進度碼貼在下面。','','<button class="ghost" id="dlgC">關閉</button><button id="dlgIm">匯入</button>');$('#dlgX').focus();return;
     case'dlgCp':return copyX();case'dlgDl':return dl();case'dlgIm':return doImport();case'dlgC':$('#dlg').classList.add('hide');return;
+    case'bCoach':return Q.length&&coach();case'bSign':return signs();
     case'bHaz':return start(HZ.map(hi),'危險感知影片題','prac');
     case'reset':if(!b.dataset.sure){b.dataset.sure=1;b.textContent='確定要清除？再按一次';return}
       if(db&&uid){for(const k of Object.keys(S.st)){wq=wq.then(()=>db.doc('data/users/'+uid+'/'+k).delete()).catch(()=>{})}for(const e of S.ex){wq=wq.then(()=>db.doc('data/users/'+uid+'/lists/exams/e'+e.t).delete()).catch(()=>{})}}
@@ -369,6 +397,7 @@ function report(){
   const items=[];
   for(const[k,v]of Object.entries(S.st)){if(!v.wr)continue;
     if(k[0]==='q'){const q=QM[+k.slice(1)];if(q)items.push({k,v,n:q.n,cat:CATS[q.c].n,s:q.s,o:q.o,a:q.a,img:q.i})}
+    else if(k[0]==='s'){const i=+k.slice(1)-1;if(SIGNS[i])items.push({k,v,n:'標誌 '+(i+1),cat:'教練標誌表',sign:SIGNS[i][0],s:'',o:[],a:0,img:[]})}
     else{const i=+k.slice(1)-1,h=HZ[i];if(h)items.push({k,v,n:h.n,cat:'危險感知影片題',s:h.s,o:h.o,a:h.a,img:[]})}}
   items.sort((a,b)=>b.v.w-a.v.w||String(a.n).localeCompare(String(b.n),'zh',{numeric:true}));
   L.push(`## 錯題本（${items.length} 題，依答錯次數排序）`);
@@ -376,6 +405,7 @@ function report(){
   for(const x of items){
     const imgO=x.img.length===3&&x.o.every(o=>!o);
     L.push('',`### 題號 ${x.n}｜${x.cat}｜答錯 ${x.v.w} 次、答對 ${x.v.c} 次`);
+    if(x.sign){L.push(`看圖認標誌。正確名稱：${x.sign}`,`我最近一次選：${x.v.pl||'未記錄'}`);continue}
     L.push(x.s?x.s:'（標誌／標線圖示題：題目是一張圖，問它的意義）');
     if(x.img.length&&!imgO&&x.s)L.push('（本題附有圖示）');
     if(imgO)L.push('（三個選項都是標誌圖片，無法以文字呈現）');
@@ -424,7 +454,7 @@ function doImport(){
 }
 function merge(o){
   let n=0;
-  for(const[k,v]of Object.entries(o.st||{})){if(!/^[qh]\d+$/.test(k)||typeof v!=='object')continue;const l=S.st[k];if(!l||(v.t||0)>(l.t||0)){S.st[k]=v;push(k,v);n++}}
+  for(const[k,v]of Object.entries(o.st||{})){if(!/^[qhs]\d+$/.test(k)||typeof v!=='object')continue;const l=S.st[k];if(!l||(v.t||0)>(l.t||0)){S.st[k]=v;push(k,v);n++}}
   const have=new Set(S.ex.map(e=>e.t));let m=0;for(const e of (o.ex||[]))if(e&&e.t&&!have.has(e.t)){S.ex.push(e);pushEx(e);m++}
   save();renderHome();return[n,m];
 }
@@ -469,7 +499,7 @@ fetch('q.json').then(r=>r.json()).then(d=>{Q=d;for(const q of d)QM[q.n]=q;render
     let first=true;
     db.collection('data/users/'+uid).onSnapshot(snap=>{
       const seen=new Set();
-      for(const doc of snap.docs){const v=doc.data()||{};const k=doc.id||v.k;if(!/^[qh]\d+$/.test(k||''))continue;seen.add(k);const l=S.st[k];
+      for(const doc of snap.docs){const v=doc.data()||{};const k=doc.id||v.k;if(!/^[qhs]\d+$/.test(k||''))continue;seen.add(k);const l=S.st[k];
         if(!l||(v.t||0)>(l.t||0))S.st[k]={...v}}
       if(first&&!snap.metadata?.fromCache){first=false;
         for(const[k,v]of Object.entries(S.st)){const r=snap.docs.find(x=>(x.id||x.data()?.k)===k);if(!r||(r.data().t||0)<(v.t||0))push(k,v)}}
