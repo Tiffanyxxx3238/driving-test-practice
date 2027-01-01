@@ -87,9 +87,10 @@ h2{font-size:22px;margin:0 0 12px}
   </div>
   <h2>考前加強</h2>
   <div class="go" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <button id="bConf"><b>易混圖題（19 題）</b><span id="bConfS">駕駛人手勢、指揮手勢、車站標誌，答完附分辨口訣</span></button>
+    <button id="bConf"><b>易混圖題（全部）</b><span id="bConfS">駕駛人手勢、指揮手勢、車站標誌，答完附分辨口訣</span></button>
     <button id="bMock"><b>官方模擬考錯題</b><span id="bMockS">官方模擬考答錯的題目，掌握前會一直出現</span></button>
   </div>
+  <div class="opts" id="cgs"></div>
   <h2>錯題複習筆記（1/1 整理）</h2>
   <div class="go" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <button id="bN1" class="pri"><b>第一輪：反覆答錯 54 題</b><span id="bN1S">答錯 2 次以上的題目，只出尚未掌握的題目</span></button>
@@ -226,7 +227,8 @@ function renderHome(){
   $('#kExam').textContent=ex.length?ex[0].score+' 分':'–';
   {const cq=COACH_N.map(n=>stOf('q'+n));const d=cq.filter(Boolean).length,w=cq.filter(v=>v?.wr).length;$('#bCoachS').textContent=`${COACH_N.length} 題罰則題：安全帶、手機、闖紅燈、酒駕、不禮讓行人・已練 ${d}${w?`・錯 ${w}`:''}`;
    const sq=SIGNS.map((x,i)=>stOf('s'+(i+1)));const sd=sq.filter(Boolean).length,sw=sq.filter(v=>v?.wr).length;$('#bSignS').textContent=`教練整理的 20 個標誌，看圖選名稱・已練 ${sd}/20${sw?`・錯 ${sw}`:''}`}
-  {const ck=CONF.flatMap(g=>g.ns).map(n=>'q'+n),cg=ck.filter(mastered).length;$('#bConfS').textContent=`手勢、指揮手勢、車站標誌・已掌握 ${cg}/${ck.length}・答完附分辨口訣`;
+  {const ck=CONF.flatMap(g=>g.ns).map(n=>'q'+n),cg=ck.filter(mastered).length;$('#bConfS').textContent=`${CONF.length} 組長得像的圖題・已掌握 ${cg}/${ck.length}・依「每次題數」分批・答完附分辨口訣`;
+   $('#cgs').innerHTML='<span>只練一組：</span>'+CONF.map((g,i)=>{const m=g.ns.filter(n=>mastered('q'+n)).length;return `<button class="chip" data-cg="${i}">${esc(g.name)} ${m}/${g.ns.length}</button>`}).join('');
    const mg=MOCK.filter(mastered).length;$('#bMockS').textContent=`官方模擬考答錯的 ${MOCK.length} 題・已掌握 ${mg}/${MOCK.length}・掌握前會優先出現`}
   for(const r of[1,2]){const ks=NOTES.filter(o=>o.r===r).map(o=>o.k);if(!ks.length)continue;const good=ks.filter(mastered).length;
     $('#bN'+r+'S').textContent=`${r===1?'答錯 2 次以上的題目':'依「每次題數」分批練'}・已掌握 ${good}/${ks.length}${good===ks.length?'（全部掌握）':''}・只出尚未掌握的題目`}
@@ -293,16 +295,23 @@ function si(i){
 }
 let NOTES=[],NOTE={};
 const CONF=[
- {ns:[582,139,581,194,675,140,676],tip:'從背後看，畫面左邊的手＝他的左手。手平伸指向哪邊就往哪邊轉：左手平伸＝左轉，右手平伸＝右轉（自行車可以用右手）。左手往上彎＝右轉（汽車駕駛人右手伸不出窗外）。手往下＝減速暫停，左手斜下往前揮＝讓後車超越。倒車是左手平伸、掌心向後前後擺動，不是往下。'},
- {ns:[518,536,546,526,747,519,743,246,522,532],tip:'指揮人員面對你，他的左右跟你相反（畫面右邊＝他的左手）。【停止】單手直直高舉過頭＝全部停止；手臂往前舉、掌心對你＝前方停止；往他的右側舉＝右方停止，往他的左側舉＝左方停止；雙手水平張開＝前後停、左右通行。【會動的手勢】有紅色箭頭的手決定哪一面；另一手「舉高」＝那面來車左轉彎，另一手「平伸」＝那面來車速行。'},
- {ns:[685,135],tip:'圓潤光滑的車頭＝捷運車站；有橫條紋的傳統火車頭＝鐵路車站；大巴士正面＝客運車站／轉運站。'}];
+ {name:'行車手勢',ns:[582,139,581,194,675,140,676],tip:'從背後看，畫面左邊的手＝他的左手。手平伸指向哪邊就往哪邊轉：左手平伸＝左轉，右手平伸＝右轉（自行車可以用右手）。左手往上彎＝右轉（汽車駕駛人右手伸不出窗外）。手往下＝減速暫停，左手斜下往前揮＝讓後車超越。倒車是左手平伸、掌心向後前後擺動，不是往下。'},
+ {name:'指揮手勢',ns:[518,536,546,526,747,519,743,246,522,532],tip:'指揮人員面對你，他的左右跟你相反（畫面右邊＝他的左手）。【停止】單手直直高舉過頭＝全部停止；手臂往前舉、掌心對你＝前方停止；往他的右側舉＝右方停止，往他的左側舉＝左方停止；雙手水平張開＝前後停、左右通行。【會動的手勢】有紅色箭頭的手決定哪一面；另一手「舉高」＝那面來車左轉彎，另一手「平伸」＝那面來車速行。'},
+ {name:'車站標誌',ns:[685,135],tip:'圓潤光滑的車頭＝捷運車站；有橫條紋的傳統火車頭＝鐵路車站；大巴士正面＝客運車站／轉運站。'},
+ {name:'路線編號',ns:[111,133,299,663,132,690],tip:'藍色盾牌＝省道，紅色盾牌＝快速公路的省道；梅花＝國道；白底方框只有數字＝市、縣道；方框裡有地名的字（如「竹」）＝區、鄉道；綠底只有數字＝里程牌。'},
+ {name:'路面標線',ns:[127,242,122,123,124,671,248,125,126,117,119,128],tip:'黃虛線＝行車分向線（可超車）；黃實線加黃虛線並排＝單向禁止超車線；黃雙實線＝分向限制線，題庫有時也叫雙向禁止超車線，看選項裡出現哪個；白雙實線＝禁止變換車道線；白虛線＝車道線；最外側白實線＝路面邊線；車道線和路面邊線中間的白實線＝快慢車道分隔線；路邊黃實線＝禁止停車線（可臨停），路邊紅實線＝禁止臨時停車線。'},
+ {name:'障礙物與路口標線',ns:[115,531,118,120,116,672,760,670,580,137,445,446],tip:'白色倒三角＝讓路線；黃線斜斜錯開、旁邊有短線＝路寬變更線；靠近鐵軌、畫有X＝近鐵路平交道線；黃線圍成橄欖形繞過障礙物＝近障礙物線；白色橫向實線＝停止線；路邊白格子＝車輛停放線；路口中間的白虛線弧＝路口行車導引線；路口畫X＝對角線行人穿越道線；白色斜紋＝斑馬紋，白色橫條＝枕木紋。'},
+ {name:'綠底指示牌',ns:[130,131,681,687,688,684],tip:'綠底斜條寫300m、200m、100m＝出口距離；黃底黑字「數字＋地名」＝交流道名稱；地名＋斜箭頭＝地名方向指示；寫「高速公路 FREEWAY」＋梅花＋箭頭＝高速公路指引；地名＋往下箭頭指著車道＝車道；綠底只有數字＝里程牌。'},
+ {name:'藍色方向標誌',ns:[104,261,605,606,731,717,668,438],tip:'藍色圓形白箭頭＝遵行方向（只能照箭頭走）；箭頭斜向右下＝靠右行駛；循環箭頭＝圓環遵行方向；橘底黑箭頭＝指示改道方向；單行道是藍底「長方形」，不是圓形，所以圓形的問「非」時選單行道。'},
+ {name:'三角警告標誌',ns:[249,425,279,273,102,658,655,715,3],tip:'紅三角裡的十字＝岔路；一上一下兩個箭頭＝雙向道；兩條線往外彎、像 )( ＝狹橋；兩條線往內收窄＝狹路；黑色拱門形＝隧道；兩個箭頭往兩邊分開＝分道。紅色「圓圈」裡黑箭頭對紅箭頭＝禁止會車，是禁制標誌，不是三角形。'},
+ {name:'橘色施工標誌',ns:[664,665,666,667,669,758,740],tip:'橘色菱形都是施工類。人在挖土＝道路施工；柵欄＝道路封閉；轉彎箭頭＋公尺數＝車輛改道；一邊車道被黑塊擋住、箭頭從另一邊繞過＝黑塊那一邊封閉（左邊擋住＝左道封閉）。'}];
 const TIP={};for(const g of CONF)for(const n of g.ns)TIP['q'+n]=g.tip;
 const EXTRA={x1:{k:'x1',n:'官方模考第 47 題',s:'這個標誌是？（官方模擬考的圖，題庫 PDF 沒有）',o:['捷運車站。','鐵路車站。','高速鐵路車站。'],a:2,img:['mock_x1.png'],cat:'官方模擬考錯題'}};
 TIP.x1=CONF[2].tip;
 const MOCK=['q459','q536','q675','q685','q166','q929','q401','x1'];
 const itemOf=k=>k[0]==='x'?(EXTRA[k]?{...EXTRA[k]}:null):k[0]==='s'?si(+k.slice(1)-1):(QM[+k.slice(1)]?qi(QM[+k.slice(1)]):null);
 function masteryFirst(items){const need=items.filter(it=>!mastered(it.k)),ok=items.filter(it=>mastered(it.k));return[...shuf(need.filter(it=>stOf(it.k)?.wr)),...shuf(need.filter(it=>!stOf(it.k)?.wr)),...shuf(ok)]}
-function confRound(){start(masteryFirst(CONF.flatMap(g=>g.ns).map(n=>itemOf('q'+n)).filter(Boolean)),'易混圖題','prac')}
+function confRound(gi){const gs=gi==null?CONF:[CONF[gi]];start(lim(masteryFirst(gs.flatMap(g=>g.ns).map(n=>itemOf('q'+n)).filter(Boolean))),gi==null?'易混圖題（全部）':'易混圖題：'+CONF[gi].name,'prac')}
 function mockRound(){start(masteryFirst(MOCK.map(itemOf).filter(Boolean)),'官方模擬考錯題','prac')}
 function notesRound(r){
   const items=NOTES.filter(o=>o.r===r).map(o=>o.k[0]==='s'?si(+o.k.slice(1)-1):(QM[+o.k.slice(1)]?qi(QM[+o.k.slice(1)]):null)).filter(Boolean);
@@ -398,6 +407,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.v&&R){pick(+b.dataset.v);return}
   if(b.dataset.j&&R){R.i=+b.dataset.j;draw();return}
+  if(b.dataset.cg!==undefined){return Q.length&&confRound(+b.dataset.cg)}
   if(b.dataset.c){const c=+b.dataset.c;start(lim(order(Q.filter(q=>q.c===c))).map(qi),CATS[c].n,'prac');return}
   if(b.dataset.n!==undefined&&!b.dataset.v){S.pref.n=+b.dataset.n;save();renderHome();return}
   if(b.dataset.o){S.pref.o=b.dataset.o;save();renderHome();return}
