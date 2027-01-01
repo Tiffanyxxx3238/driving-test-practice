@@ -82,13 +82,13 @@ h2{font-size:22px;margin:0 0 12px}
   <div class="go">
     <button class="pri" id="bSmart"><b>弱點加強 20 題</b><span>錯題、弱類別、沒做過的題目優先</span></button>
     <button id="bWrong"><b>錯題本</b><span id="bWrongS">連續答對 2 次才移出</span></button>
-    <button id="bExam"><b>模擬考 50 題</b><span>45 題題庫＋5 題危險感知，85 分及格</span></button>
+    <button id="bExam"><b>模擬考 50 題</b><span>45 題＋5 題危險感知・30 分鐘・目標 94 分</span></button>
     <button id="bHaz"><b>危險感知影片題</b><span>10 題，附官方影片連結</span></button>
   </div>
   <h2>錯題複習筆記（1/1 整理）</h2>
   <div class="go" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <button id="bN1" class="pri"><b>第一輪：反覆答錯 54 題</b><span id="bN1S">答錯 2 次以上的題目，答完附筆記辨析</span></button>
-    <button id="bN2"><b>第二輪：曾錯一次 250 題</b><span id="bN2S">依「每次題數」分批練，答完附筆記辨析</span></button>
+    <button id="bN1" class="pri"><b>第一輪：反覆答錯 54 題</b><span id="bN1S">答錯 2 次以上的題目，只出尚未掌握的題目</span></button>
+    <button id="bN2"><b>第二輪：曾錯一次 250 題</b><span id="bN2S">依「每次題數」分批練，只出尚未掌握的題目</span></button>
   </div>
   <h2>教練重點</h2>
   <div class="go" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -115,6 +115,7 @@ h2{font-size:22px;margin:0 0 12px}
 <style>
 #quiz{padding:16px 0 60px}
 .qtop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.clock{order:3;font-weight:900;font-size:18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-variant-numeric:tabular-nums}.clock.low{color:var(--bad);border-color:var(--bad)}
 .qtop .x{font-size:15px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 14px;min-height:44px}
 .qtop .pg{flex:1}.qtop .pg div{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.qtop .pg i{display:block;height:100%;background:var(--road)}
 .qtop .pg span{font-size:13px;color:var(--mute)}
@@ -196,6 +197,8 @@ function rec(k,ok,p,pl){
   o.t=Date.now();o.last=ok?1:0;o.k=k;S.st[k]=o;save();push(k,o);
 }
 const stOf=k=>S.st[k]||null;
+const mastered=k=>{const v=S.st[k];return !!v&&!v.wr&&(v.s|0)>=2};
+const TARGET=94,EXAM_MIN=30;
 
 /* ---------- home ---------- */
 function days(){const t=new Date(2027,0,7),n=new Date();n.setHours(0,0,0,0);return Math.max(0,Math.round((t-n)/864e5))}
@@ -218,8 +221,8 @@ function renderHome(){
   $('#kExam').textContent=ex.length?ex[0].score+' 分':'–';
   {const cq=COACH_N.map(n=>stOf('q'+n));const d=cq.filter(Boolean).length,w=cq.filter(v=>v?.wr).length;$('#bCoachS').textContent=`${COACH_N.length} 題罰則題：安全帶、手機、闖紅燈、酒駕、不禮讓行人・已練 ${d}${w?`・錯 ${w}`:''}`;
    const sq=SIGNS.map((x,i)=>stOf('s'+(i+1)));const sd=sq.filter(Boolean).length,sw=sq.filter(v=>v?.wr).length;$('#bSignS').textContent=`教練整理的 20 個標誌，看圖選名稱・已練 ${sd}/20${sw?`・錯 ${sw}`:''}`}
-  for(const r of[1,2]){const ks=NOTES.filter(o=>o.r===r).map(o=>o.k);if(!ks.length)continue;const good=ks.filter(k=>{const v=stOf(k);return v&&!v.wr&&v.last===1}).length;
-    $('#bN'+r+'S').textContent=`${r===1?'答錯 2 次以上的題目':'依「每次題數」分批練'}・已答對 ${good}/${ks.length}・答完附筆記辨析`}
+  for(const r of[1,2]){const ks=NOTES.filter(o=>o.r===r).map(o=>o.k);if(!ks.length)continue;const good=ks.filter(mastered).length;
+    $('#bN'+r+'S').textContent=`${r===1?'答錯 2 次以上的題目':'依「每次題數」分批練'}・已掌握 ${good}/${ks.length}${good===ks.length?'（全部掌握）':''}・只出尚未掌握的題目`}
   const cs=catStats();
   const tried=cs.filter(x=>x.att>=5&&x.acc!==null).sort((a,b)=>a.acc-b.acc);
   const least=cs.slice().sort((a,b)=>a.done/a.tot-b.done/b.tot)[0];
@@ -242,7 +245,7 @@ function renderHome(){
     <div class="bi">已練 ${x.done}/${x.tot}　錯題 ${x.wr}</div></div>
     <div class="acc ${x.i===weakI?'weak':''}">${x.acc===null?'–':Math.round(x.acc*100)+'%'}<small>正確率</small></div></button>`}
   $('#cats').innerHTML=h;
-  $('#hist').innerHTML=ex.length?ex.slice(0,8).map(e=>{const d=new Date(e.t);return `<div><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>答對 ${e.correct}/${e.total}</span><b style="color:${e.score>=85?'var(--ok)':'var(--bad)'}">${e.score} 分 ${e.score>=85?'及格':'未及格'}</b></div>`}).join(''):'<div><span>還沒有模擬考紀錄</span></div>';
+  $('#hist').innerHTML=ex.length?ex.slice(0,8).map(e=>{const d=new Date(e.t);return `<div><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>答對 ${e.correct}/${e.total}</span><b style="color:${e.score>=TARGET?'var(--ok)':e.score>=85?'var(--ink)':'var(--bad)'}">${e.score} 分 ${e.score>=TARGET?'達標':e.score>=85?'及格未達標':'未及格'}</b></div>`}).join(''):'<div><span>還沒有模擬考紀錄</span></div>';
   document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n===S.pref.n));
   document.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',b.dataset.o===S.pref.o));
 }
@@ -258,7 +261,9 @@ function order(qs){
 }
 function start(items,title,mode){
   if(!items.length){$('#tip').innerHTML='這裡沒有題目可以練。';return}
+  clearInterval(window.__tm);
   R={items:items.map(it=>({...it,pick:null})),i:0,title,mode,t0:Date.now()};
+  if(mode==='exam'){R.end=Date.now()+EXAM_MIN*60000;window.__tm=setInterval(tick,1000)}
   $('#home').classList.add('hide');$('#quiz').classList.remove('hide');scrollTo(0,0);draw();
 }
 const qi=q=>({k:'q'+q.n,n:q.n,s:q.s,o:q.o,a:q.a,img:q.i,cat:CATS[q.c].n});
@@ -282,9 +287,12 @@ function si(i){
 let NOTES=[],NOTE={};
 function notesRound(r){
   const items=NOTES.filter(o=>o.r===r).map(o=>o.k[0]==='s'?si(+o.k.slice(1)-1):(QM[+o.k.slice(1)]?qi(QM[+o.k.slice(1)]):null)).filter(Boolean);
-  const need=items.filter(it=>{const v=stOf(it.k);return !v||v.wr||v.last!==1}),ok=items.filter(it=>!need.includes(it));
-  const list=[...need,...ok];
-  start(r===2?lim(list):list,r===1?'筆記第一輪：反覆答錯':'筆記第二輪：曾錯一次','prac');
+  const need=items.filter(it=>!mastered(it.k));
+  const name=r===1?'筆記第一輪：反覆答錯':'筆記第二輪：曾錯一次';
+  if(!need.length){start(shuf(items),name+'（已全部掌握，總複習）','prac');return}
+  const wr=need.filter(it=>stOf(it.k)?.wr),rest=need.filter(it=>!stOf(it.k)?.wr);
+  const list=[...wr,...rest];
+  start(r===2?lim(list):list,name+`・尚未掌握 ${need.length} 題`,'prac');
 }
 function coach(){
   const qs=COACH_N.map(n=>QM[n]).filter(Boolean);
@@ -326,7 +334,7 @@ function draw(){
   const nav=ex?`<div class="nav">${R.i>0?'<button class="ghost" id="prev">上一題</button>':''}${last?'<button id="sub">交卷</button>':'<button id="next">下一題</button>'}</div>`
     :(ans?`<div class="nav"><button id="next">${last?'看結果':'下一題'}</button></div>`:'');
   const grid=ex?`<div class="grid">${R.items.map((x,j)=>`<button data-j="${j}" class="${x.pick!==null?'d':''} ${j===R.i?'cur':''}">${j+1}</button>`).join('')}</div>`:'';
-  $('#quiz').innerHTML=`<div class="qtop"><button class="x" id="quit">← 結束</button><div class="pg"><div><i style="width:${(ex?done:R.i+(ans?1:0))/N*100}%"></i></div><span>${esc(R.title)}・第 ${R.i+1} / ${N} 題${ex?`・已作答 ${done}`:''}</span></div></div>
+  $('#quiz').innerHTML=`<div class="qtop">${ex?`<span id="clock" class="clock">剩 ${Math.floor(Math.max(0,R.end-Date.now())/60000)}:${String(Math.floor(Math.max(0,R.end-Date.now())/1000)%60).padStart(2,'0')}</span>`:''}<button class="x" id="quit">← 結束</button><div class="pg"><div><i style="width:${(ex?done:R.i+(ans?1:0))/N*100}%"></i></div><span>${esc(R.title)}・第 ${R.i+1} / ${N} 題${ex?`・已作答 ${done}`:''}</span></div></div>
   <div class="qc"><div class="tag"><span>題號 ${esc(it.n)}</span><span>${esc(it.cat)}</span></div>
   ${it.u?`<div class="vbox"><video controls playsinline preload="metadata" src="videos/${esc(it.v)}.mp4"></video><a class="vid hide" href="${esc(it.u)}" target="_blank" rel="noopener">▶ 開啟官方影片</a><p class="src">影片來源：交通部公路局「汽車危險感知影片」第 ${esc(it.v)} 號（<a href="${esc(it.u)}" target="_blank" rel="noopener">原始連結</a>）</p></div>`:''}
   ${it.s?`<p class="stem">${esc(it.s)}</p>`:'<p class="stem">這個標誌（標線、號誌）的意思是？</p>'}${pics}
@@ -340,6 +348,12 @@ function pick(v){
   it.pick=v;rec(it.k,v===it.a,v,it.sign?it.o[v-1]:null);draw();
 }
 function next(){if(R.i<R.items.length-1){R.i++;draw();scrollTo(0,0)}else{R.done=true;draw()}}
+function tick(){
+  if(!R||R.mode!=='exam'||R.done){clearInterval(window.__tm);return}
+  const left=Math.max(0,R.end-Date.now()),el=$('#clock');
+  if(el){el.textContent=`剩 ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;el.classList.toggle('low',left<5*60000)}
+  if(left<=0){R.confirm=true;R.timeout=true;submit()}
+}
 function submit(){
   const un=R.items.filter(x=>x.pick===null).length;
   if(un&&!R.confirm){R.confirm=true;const b=$('#sub');b.textContent=`還有 ${un} 題沒答，再按一次交卷`;return}
@@ -347,17 +361,17 @@ function submit(){
   const correct=R.items.filter(x=>x.pick===x.a).length;
   const e={t:Date.now(),correct,total:R.items.length,score:correct*2,min:Math.round((Date.now()-R.t0)/60000)};
   S.ex.push(e);save();pushEx(e);
-  R.done=true;R.score=e;draw();
+  clearInterval(window.__tm);R.done=true;R.score=e;draw();
 }
 function drawResult(){
   const wrong=R.items.filter(x=>x.pick!==x.a);
   const n=R.items.length,c=n-wrong.length;
-  const head=R.mode==='exam'?`<b style="color:${R.score.score>=85?'var(--ok)':'var(--bad)'}">${R.score.score}</b><p>${R.score.score>=85?'及格':'未及格'}（85 分及格）・答對 ${c}/${n}・用時約 ${R.score.min} 分鐘</p>`
+  const head=R.mode==='exam'?`<b style="color:${R.score.score>=TARGET?'var(--ok)':R.score.score>=85?'var(--lane)':'var(--bad)'}">${R.score.score}</b><p><strong>${R.score.score>=TARGET?'達成教練目標':'未達教練目標'}</strong>（目標 ${TARGET} 分，最多錯 3 題）・${R.score.score>=85?'及格':'未及格'}（85 分及格）</p><p>答對 ${c}/${n}・用時約 ${R.score.min} 分鐘${R.timeout?'・時間到自動交卷':''}</p>`
    :`<b>${Math.round(c/n*100)}%</b><p>${esc(R.title)}・答對 ${c}/${n}</p>`;
   $('#quiz').innerHTML=`<div class="res">${head}<div class="nav" style="justify-content:center">${wrong.length?'<button id="redo">重練這次的錯題</button>':''}<button class="ghost" id="quit">回首頁</button></div></div>
   ${wrong.length?`<div class="rl"><h2>這次答錯的題目</h2>${wrong.map(x=>`<button data-rev="${esc(x.k)}">題號 ${esc(x.n)}・${esc(x.s||'標誌題')}<br>你選 ${x.pick??'未答'}，<span>正解 (${x.a}) ${esc(x.o[x.a-1]||'')}</span></button>`).join('')}</div>`:''}`;
 }
-function quit(){R=null;$('#quiz').classList.add('hide');$('#home').classList.remove('hide');renderHome();scrollTo(0,0)}
+function quit(){clearInterval(window.__tm);R=null;$('#quiz').classList.add('hide');$('#home').classList.remove('hide');renderHome();scrollTo(0,0)}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
